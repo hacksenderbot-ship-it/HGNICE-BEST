@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">‎🕶️ 𝗞𝗵𝗮𝗻 𝗦𝗮𝗛𝗲b - Web Portal</title>
+    
+    <!-- Font Awesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;700;800&family=Cinzel:wght@700;900&family=Hind+Siliguri:wght@400;600;700;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #06030e;
+            --primary-accent: #a855f7;
+            --secondary-cyan: #06b6d4;
+            --gold-gradient: linear-gradient(135deg, #FFE57F 0%, #FFD700 40%, #A855F7 80%, #06B6D4 100%);
+            --btn-glow: 0 0 25px rgba(168, 85, 247, 0.6), 0 0 50px rgba(6, 182, 212, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Hind Siliguri', 'Anek Bangla', 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 70px; /* নিচে ফিক্সড নোটিস বারের জন্য প্যাডিং */
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(147, 51, 234, 0.3) 0%, transparent 60%),
+                radial-gradient(circle at 50% 100%, rgba(6, 182, 212, 0.2) 0%, transparent 50%);
+        }
+
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Loader */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #04010a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            transition: opacity 0.6s ease, visibility 0.6s;
+        }
+
+        .loader-ring {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: #a855f7;
+            border-bottom-color: #06b6d4;
+            animation: spinRing 1.2s linear infinite;
+        }
+
+        .progress-bar {
+            height: 4px;
+            width: 180px;
+            background: linear-gradient(90deg, #a855f7, #ffd700);
+            border-radius: 10px;
+            margin-top: 15px;
+            animation: loadAnim 1s ease forwards;
+        }
+
+        .page-container {
+            position: relative;
+            z-index: 10;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 1.5rem 1.2rem;
+        }
+
+        /* Header Card */
+        header {
+            background: rgba(18, 8, 38, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 26px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            margin-bottom: 1.8rem;
+        }
+
+        .vip-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(6,182,212,0.2));
+            border: 1px solid rgba(255, 215, 0, 0.5);
+            padding: 5px 16px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            color: #ffd700;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-family: 'Cinzel', 'Anek Bangla', serif;
+            font-size: 2.1rem;
+            font-weight: 900;
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .title-sub {
+            color: #22d3ee;
+            font-size: 1rem;
+            font-weight: 600;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .live-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #38bdf8;
+            font-weight: 700;
+            margin-top: 12px;
+            background: rgba(56, 189, 248, 0.1);
+            padding: 4px 14px;
+            border-radius: 30px;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #38bdf8;
+            border-radius: 50%;
+            animation: blink 1.2s infinite;
+        }
+
+        /* VIP Button */
+        .button-stack { display: flex; flex-direction: column; gap: 1.1rem; }
+
+        .vip-btn {
+            position: relative;
+            width: 100%;
+            padding: 1rem 1.3rem;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(28, 12, 54, 0.9) 0%, rgba(12, 4, 25, 0.95) 100%);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            color: #ffffff;
+            text-decoration: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+            text-align: left;
+        }
+
+        .vip-btn:hover {
+            transform: translateY(-3px);
+            border-color: #06b6d4;
+            box-shadow: var(--btn-glow);
+        }
+
+        .vip-btn.primary-btn {
+            background: linear-gradient(135deg, #7e22ce 0%, #581c87 60%, #3b0764 100%);
+            border: 1.5px solid #ffd700;
+            animation: pulseBtn 2.5s infinite;
+        }
+
+        .btn-left { display: flex; align-items: center; gap: 1rem; }
+
+        .icon-wrapper {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(168, 85, 247, 0.12);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            padding: 5px;
+        }
+
+        .icon-wrapper img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
+        .btn-title { font-size: 1.05rem; font-weight: 700; color: #ffffff; }
+        .btn-sub { font-size: 0.75rem; color: #c4b5fd; margin-top: 2px; }
+
+        /* Gallery Cards */
+        .gallery-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 1.2rem; }
+        .gallery-item {
+            position: relative;
+            border-radius: 16px;
+            border: 1.5px solid rgba(168, 85, 247, 0.5);
+            background: rgba(12, 5, 30, 0.95);
+            padding: 6px;
+            cursor: pointer;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 10px;
+            display: block;
+        }
+
+        .bonus-apply-btn {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #06b6d4, #2563eb);
+            color: #ffffff;
+            border: none;
+            margin-top: 8px;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+        }
+
+        /* =================== BOTTOM SHEET MESSAGE DRAWER =================== */
+        .bottom-sheet-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: flex-end; /* একদম নিচে অবস্থান */
+            justify-content: center;
+            z-index: 99999;
+        }
+
+        .bottom-sheet-overlay.active { display: flex; }
+
+        .bottom-sheet-content {
+            background: rgba(18, 9, 36, 0.98);
+            border-top: 2px solid #ffd700;
+            border-radius: 28px 28px 0 0;
+            width: 100%;
+            max-width: 600px;
+            padding: 1.8rem 1.4rem;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 -10px 40px rgba(168, 85, 247, 0.4);
+            animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .sheet-drag-handle {
+            width: 50px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            margin: 0 auto 15px auto;
+        }
+
+        .sheet-close-btn {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+        }
+
+        /* =================== ALWAYS VISIBLE BOTTOM LIVE BAR =================== */
+        .bottom-live-bar {
+            position: fixed;
+            bottom: 0;
+            inset-x: 0;
+            background: rgba(10, 4, 22, 0.95);
+            backdrop-filter: blur(15px);
+            border-top: 1px solid rgba(168, 85, 247, 0.5);
+            padding: 10px 16px;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.6);
+        }
+
+        .live-user-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: #d8b4fe;
+            background: rgba(168, 85, 247, 0.15);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            white-space: nowrap;
+        }
+
+        .ticker-text-wrapper {
+            flex: 1;
+            margin-left: 10px;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .ticker-text {
+            display: inline-block;
+            color: #ffd700;
+            font-size: 0.85rem;
+            font-weight: 700;
+            animation: scrollText 12s linear infinite;
+        }
+
+        @keyframes scrollText {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* Lightbox */
+        .lightbox-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.94);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100000;
+            padding: 1.5rem;
+        }
+        .lightbox-overlay.active { display: flex; }
+        .lightbox-img { max-width: 95vw; max-height: 90vh; border-radius: 14px; border: 1.5px solid #ffd700; object-fit: contain; }
+
+        @keyframes spinRing { 100% { transform: rotate(360deg); } }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        @keyframes pulseBtn { 0%, 100% { box-shadow: 0 10px 25px rgba(126, 34, 206, 0.5); } 50% { box-shadow: 0 12px 35px rgba(168, 85, 247, 0.8); } }
+    </style>
+</head>
+<body>
+
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Fast Loader -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader-ring"></div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="page-container">
+        
+        <!-- Header -->
+        <header>
+            <div class="vip-tag" id="dynVipTag"><i class="fas fa-crown"></i> Official Verified Portal</div>
+            <h1 id="dynSiteTitle">🕶️ 𝗞𝗵𝗮𝗻 𝗦𝗮𝗛𝗲b</h1>
+            <span class="title-sub" id="dynSiteSubtitle">আন্ড্রয়েড সার্ভার অনলাইন - ২০২৬ ✨</span>
+            
+            <div class="live-status">
+                <span class="live-dot"></span>
+                <span id="dynLiveStatus">সার্ভারের লাইভ সংযোগ সক্রিয়</span>
+            </div>
+        </header>
+
+        <!-- Dynamic Buttons -->
+        <div class="button-stack" id="dynButtonsStack"></div>
+
+        <!-- Footer -->
+        <footer style="text-align: center; margin-top: 2rem; margin-bottom: 2rem; color: #a78bfa; font-size: 0.85rem;">
+            <p id="dynFooterText">© HGNICE EDITION 2026 - <strong>KHAN SAHEB</strong></p>
+        </footer>
+    </div>
+
+    <!-- ==================== ALWAYS VISIBLE BOTTOM BAR ==================== -->
+    <div class="bottom-live-bar">
+        <div class="live-user-pill">
+            <i class="fas fa-users" style="color: #ffd700;"></i>
+            <span id="liveUsersCount" style="font-weight: 800; color: #ffd700;">1,482</span>
+        </div>
+        <div class="ticker-text-wrapper">
+            <div class="ticker-text" id="dynBottomTicker">✨ স্বাগতম! অফিশিয়াল বোনাস এবং ট্রেইনিং পেতে নিচের বাটনগুলো ব্যবহার করুন।</div>
+        </div>
+    </div>
+
+    <!-- ==================== BOTTOM SHEET: VIP INFO & DETAILS ==================== -->
+    <div id="infoModal" class="bottom-sheet-overlay" onclick="handleOverlayClick(event, 'infoModal')">
+        <div class="bottom-sheet-content">
+            <div class="sheet-drag-handle"></div>
+            <button onclick="closeModal()" class="sheet-close-btn">✕</button>
+
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;">
+                <i class="fas fa-gift" style="font-size: 1.8rem; color: #ffb800;"></i>
+                <h2 id="dynModalTitle" style="color: #ffb800; font-size: 1.3rem; font-weight: 800;">HGNICE বেসিক বোনাস</h2>
+            </div>
+
+            <div style="height: 1px; background: linear-gradient(90deg, transparent, #ffb800, transparent); margin-bottom: 1rem;"></div>
+
+            <p id="dynModalWelcome" style="margin-bottom: 0.8rem; font-weight: 700; color: #ffb800; font-size: 0.95rem;"></p>
+            <div id="dynModalFeaturesContainer"></div>
+            
+            <div id="dynModalHighlight" style="background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.35); border-radius: 14px; padding: 0.9rem; margin-top: 1rem; color: #e5e5e5; font-size: 0.88rem;"></div>
+
+            <!-- Gallery Cards Container -->
+            <div style="margin-top: 1.5rem;">
+                <h3 style="color: #ffd700; font-size: 1.1rem; font-weight: 800; margin-bottom: 10px;"><i class="fas fa-images"></i> বিস্তারিত বোনাস লিস্ট ও নিয়মাবলী:</h3>
+                <div class="gallery-grid" id="dynGalleryGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== BOTTOM SHEET: BONUS MESSAGE / RULE POPUP ==================== -->
+    <div id="bonusRuleModal" class="bottom-sheet-overlay" style="z-index: 100001;" onclick="handleOverlayClick(event, 'bonusRuleModal')">
+        <div class="bottom-sheet-content" style="text-align: center;">
+            <div class="sheet-drag-handle"></div>
+            <button onclick="closeBonusRuleModal()" class="sheet-close-btn">✕</button>
+            
+            <i class="fas fa-envelope-open-text" style="font-size: 2.2rem; color: #ffd700; margin-bottom: 8px;"></i>
+            <h3 style="color: #ffd700; font-size: 1.2rem; margin-bottom: 10px; font-weight: 800;">বোনাস আবেদনের মেসেজ</h3>
+            
+            <div style="background: rgba(0,0,0,0.65); border: 1px dashed #06b6d4; padding: 14px; border-radius: 14px; text-align: left; margin-bottom: 15px;">
+                <p id="bonusRuleText" style="color: #38bdf8; font-size: 1rem; font-family: monospace; font-weight: bold; white-space: pre-line; line-height: 1.6;"></p>
+            </div>
+
+            <button id="copyBonusTextBtn" onclick="copyBonusRuleText()" class="bonus-apply-btn">
+                <i class="fas fa-copy"></i> মেসেজটি কপি করুন
+            </button>
+        </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="imageLightbox" class="lightbox-overlay" onclick="closeLightbox()">
+        <img id="lightboxImg" class="lightbox-img" src="" alt="Full View">
+    </div>
+
+    <!-- Dynamic Controller & Realtime Sync Engine -->
+    <script>
+        const STORAGE_KEY = 'KHAN_PORTAL_CONFIG_2026';
+        const syncChannel = new BroadcastChannel('khan_portal_sync');
+        let siteData = {};
+
+        // Load & Instant Render
+        function loadAndRender() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try { siteData = JSON.parse(raw); } catch(e) {}
+            }
+            if (!siteData.branding) setDefaultFallback();
+            renderUI();
+        }
+
+        function setDefaultFallback() {
+            siteData = {
+                branding: {
+                    vipTag: "Official Verified Portal",
+                    siteTitle: "🕶️ 𝗞𝗵𝗮𝗻 𝗦𝗮𝗛𝗲b",
+                    siteSubtitle: "আন্ড্রয়েড সার্ভার অনলাইন - ২০২৬ ✨",
+                    liveStatus: "সার্ভারের লাইভ সংযোগ সক্রিয়",
+                    bottomTicker: "✨ স্বাগতম! অফিশিয়াল বোনাস এবং ট্রেইনিং পেতে নিচের বাটনগুলো ব্যবহার করুন।"
+                },
+                buttons: [
+                    { type: "link", title: "HGNICE রেজিস্ট্রেশন", subtitle: "সেরা অফার ও নিশ্চিত প্রফিট পান", url: "http://hgnice.top/#/register?invitationCode=861771747247", icon: "https://cdn.phototourl.com/free/2026-08-06-c92b425c-e7d6-4019-8b6a-7bd28ad52a39.jpg", isPrimary: true },
+                    { type: "modal", title: "আমাদের সাথে কাজ করলে কি কি সুবিধা পাবেন।", subtitle: "বিস্তারিত জানতে এখানে ক্লিক করুন", icon: "https://cdn.phototourl.com/free/2026-08-06-876324c8-242d-4aec-b499-8c5565bc57c1.png", isPrimary: false },
+                    { type: "link", title: "টেলিগ্রাম অফিশিয়াল চ্যানেল", subtitle: "প্রতিদিনের আপডেট এবং সিগন্যাল লিস্ট পান", url: "https://t.me/Trader_Khan_Official", icon: "https://cdn.phototourl.com/free/2026-08-06-fd8ac975-8726-444e-a5f9-e84a426d9670.png", isPrimary: false },
+                    { type: "link", title: "সাপোর্ট যোগাযোগ", subtitle: "যেকোনো সমস্যায় সরাসরি এডমিনকে মেসেজ দিন", url: "https://t.me/khansahebowoner", icon: "https://cdn.phototourl.com/free/2026-08-06-914f829e-1680-4aa3-8656-cd830d8b2202.png", isPrimary: false }
+                ],
+                modal: {
+                    title: "HGNICE বেসিক বোনাস",
+                    welcomeText: "HGNICE WIN - প্রতিদিন টার্গেট বোনাস :",
+                    features: ["মাসিক সেলারি (VIP লেভেল বোনাস)", "কালার ট্রেডিং ইনকাম এবং পার্টনার টিম কমিশন বোনাস", "৬ জেনারেশন পর্যন্ত কমিশন বোনাস", "বিকাশ ও নগদে উত্তোলন সুবিধা", "ফ্রি প্রশিক্ষণ সুবিধা"],
+                    highlightBox: "কাজ শেখানোর জন্য ফ্রিতে প্রশিক্ষণ দেওয়া হয়। প্রশিক্ষণ গ্রুপে জয়েন করতে এডমিনকে মেসেজ দিন।"
+                },
+                gallery: [
+                    { imgUrl: "https://ik.imagekit.io/wdc9od81f/IMG_20260806_193436_785.jpg", bonusText: `SIR GIVE ME MY MEMBER FIRST DEPOSIT BONUS\n\n"1747247" INVITE "Uid" 1ST RC.500` },
+                    { imgUrl: "https://ik.imagekit.io/wdc9od81f/IMG_20260806_193436_763.jpg", bonusText: `SIR GIVE ME MY MEMBER SECOND DEPOSIT BONUS\n\n"1747247" INVITE "Uid" 1ST RC.500` }
+                ],
+                counter: { baseCount: 1482, minCount: 1400 },
+                footerText: "© HGNICE EDITION 2026 - KHAN SAHEB"
+            };
+        }
+
+        function renderUI() {
+            // Header & Footer
+            document.getElementById('dynVipTag').innerHTML = `<i class="fas fa-crown"></i> ${siteData.branding.vipTag}`;
+            document.getElementById('dynSiteTitle').innerText = siteData.branding.siteTitle;
+            document.getElementById('dynSiteSubtitle').innerText = siteData.branding.siteSubtitle;
+            document.getElementById('dynLiveStatus').innerText = siteData.branding.liveStatus;
+            document.getElementById('dynFooterText').innerHTML = siteData.footerText;
+            document.getElementById('dynBottomTicker').innerText = siteData.branding.bottomTicker || "✨ অফিশিয়াল আপডেট ও বোনাসের জন্য সংযুক্ত থাকুন।";
+
+            // Buttons
+            const btnContainer = document.getElementById('dynButtonsStack');
+            btnContainer.innerHTML = '';
+            siteData.buttons.forEach((btn) => {
+                const clickAction = btn.type === 'modal' ? 'onclick="openModal()"' : `href="${btn.url}" target="_blank" rel="noopener noreferrer"`;
+                const tag = btn.type === 'modal' ? 'button' : 'a';
+                btnContainer.innerHTML += `
+                    <${tag} ${clickAction} class="vip-btn ${btn.isPrimary ? 'primary-btn' : ''}">
+                        <div class="btn-left">
+                            <div class="icon-wrapper"><img src="${btn.icon}"></div>
+                            <div><div class="btn-title">${btn.title}</div><div class="btn-sub">${btn.subtitle}</div></div>
+                        </div>
+                        <div style="color: #ffd700;"><i class="fas fa-arrow-right"></i></div>
+                    </${tag}>
+                `;
+            });
+
+            // Modal Header & Features
+            document.getElementById('dynModalTitle').innerText = siteData.modal.title;
+            document.getElementById('dynModalWelcome').innerText = siteData.modal.welcomeText;
+            document.getElementById('dynModalHighlight').innerText = siteData.modal.highlightBox;
+
+            const featContainer = document.getElementById('dynModalFeaturesContainer');
+            featContainer.innerHTML = '';
+            siteData.modal.features.forEach(f => {
+                featContainer.innerHTML += `<div style="position: relative; padding-left: 1.4rem; margin-bottom: 0.6rem; color: #e5e5e5; font-size: 0.9rem;"><span style="position: absolute; left: 0; color: #00ff88; font-weight: bold;">✓</span> ${f}</div>`;
+            });
+
+            // Gallery Boxes
+            const galGrid = document.getElementById('dynGalleryGrid');
+            galGrid.innerHTML = '';
+            siteData.gallery.forEach((g, idx) => {
+                galGrid.innerHTML += `
+                    <div style="background: rgba(28, 12, 54, 0.7); border: 1px solid rgba(168,85,247,0.3); border-radius: 16px; padding: 8px;">
+                        <div class="gallery-item" onclick="openLightbox('${g.imgUrl}')">
+                            <img src="${g.imgUrl}">
+                        </div>
+                        <button class="bonus-apply-btn" onclick="openBonusRuleModal(${idx})">
+                            <i class="fas fa-comment-dots"></i> বোনাস আবেদনের মেসেজ দেখুন
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        // ================= FAST SYNC LISTENER (0ms delay) =================
+        syncChannel.onmessage = () => loadAndRender();
+        window.addEventListener('storage', (e) => { if (e.key === STORAGE_KEY) loadAndRender(); });
+
+        // Modal Controllers
+        function openModal() { document.getElementById('infoModal').classList.add('active'); }
+        function closeModal() { document.getElementById('infoModal').classList.remove('active'); }
+
+        function openBonusRuleModal(index) {
+            const item = siteData.gallery[index];
+            document.getElementById('bonusRuleText').innerText = item ? item.bonusText : '';
+            document.getElementById('bonusRuleModal').classList.add('active');
+        }
+        function closeBonusRuleModal() { document.getElementById('bonusRuleModal').classList.remove('active'); }
+
+        function handleOverlayClick(e, id) {
+            if (e.target.id === id) {
+                document.getElementById(id).classList.remove('active');
+            }
+        }
+
+        function copyBonusRuleText() {
+            const text = document.getElementById('bonusRuleText').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.getElementById('copyBonusTextBtn');
+                btn.innerHTML = '<i class="fas fa-check"></i> মেসেজটি কপি হয়েছে!';
+                setTimeout(() => { btn.innerHTML = '<i class="fas fa-copy"></i> মেসেজটি কপি করুন'; }, 2000);
+            });
+        }
+
+        function openLightbox(src) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('imageLightbox').classList.add('active');
+        }
+        function closeLightbox() { document.getElementById('imageLightbox').classList.remove('active'); }
+
+        // Live Counter Animation
+        let count = 1482;
+        setInterval(() => {
+            const min = siteData.counter ? siteData.counter.minCount : 1400;
+            count += Math.floor(Math.random() * 5) - 2;
+            if (count < min) count = min + 10;
+            document.getElementById('liveUsersCount').innerText = count.toLocaleString();
+        }, 3500);
+
+        // Particle Canvas
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        for(let i=0; i<35; i++) {
+            particles.push({
+                x: Math.random()*canvas.width, y: Math.random()*canvas.height,
+                size: Math.random()*2+0.5, speedY: Math.random()*-0.5-0.2,
+                color: Math.random()>0.5 ? 'rgba(255,215,0,0.6)' : 'rgba(168,85,247,0.6)'
+            });
+        }
+        function anim() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            particles.forEach(p => {
+                p.y += p.speedY;
+                if(p.y < -5) { p.y = canvas.height+5; p.x = Math.random()*canvas.width; }
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+            });
+            requestAnimationFrame(anim);
+        }
+        anim();
+
+        // Page Load Init
+        window.addEventListener('load', () => {
+            loadAndRender();
+            setTimeout(() => {
+                const scr = document.getElementById('loadingScreen');
+                scr.style.opacity = '0';
+                setTimeout(() => scr.style.display = 'none', 500);
+            }, 300);
+        });
+    </script>
+</body>
+</html>

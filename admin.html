@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Admin Control | ‎🕶️ 𝗞𝗵𝗮𝗻 𝗦𝗮𝗛𝗲b</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #070314;
+            --panel-bg: rgba(18, 9, 36, 0.95);
+            --card-bg: rgba(28, 12, 54, 0.85);
+            --primary: #a855f7;
+            --secondary: #06b6d4;
+            --gold: #ffd700;
+            --danger: #ef4444;
+            --success: #10b981;
+            --border: rgba(168, 85, 247, 0.35);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Hind Siliguri', 'Outfit', sans-serif; }
+        body { background-color: var(--bg-dark); color: #ffffff; min-height: 100vh; display: flex; }
+
+        #loginScreen {
+            position: fixed; inset: 0; background: #05010a; z-index: 99999;
+            display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+        }
+        .login-card {
+            background: var(--panel-bg); border: 1px solid var(--border);
+            padding: 2.5rem 2rem; border-radius: 24px; width: 100%; max-width: 420px; text-align: center;
+        }
+
+        .sidebar {
+            width: 270px; background: rgba(12, 5, 26, 0.95); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; padding: 1.5rem 1rem; position: fixed; top: 0; bottom: 0; left: 0; z-index: 100;
+        }
+        .nav-links { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 0.85rem 1rem;
+            border-radius: 14px; color: #c4b5fd; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(6, 182, 212, 0.2));
+            color: #ffd700; border: 1px solid var(--border);
+        }
+
+        .main-wrapper { margin-left: 270px; flex: 1; padding: 2rem; min-height: 100vh; }
+        .top-navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--panel-bg); border: 1px solid var(--border); border-radius: 20px; padding: 1rem 1.5rem; margin-bottom: 2rem;
+        }
+
+        .btn {
+            padding: 0.65rem 1.2rem; border-radius: 12px; font-weight: 700; font-size: 0.95rem;
+            border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+        }
+        .btn-primary { background: linear-gradient(135deg, #9333ea, #a855f7); color: #ffffff; }
+        .btn-success { background: linear-gradient(135deg, #059669, #10b981); color: #ffffff; }
+        .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); color: #ffffff; }
+        .btn-secondary { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .section-card {
+            background: var(--panel-bg); border: 1px solid var(--border); border-radius: 20px; padding: 1.8rem; margin-bottom: 2rem;
+        }
+        .section-title { font-size: 1.25rem; font-weight: 800; color: var(--gold); display: flex; align-items: center; gap: 10px; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full-width { grid-column: 1 / -1; }
+
+        label { font-size: 0.88rem; font-weight: 700; color: #c4b5fd; }
+        input, textarea, select {
+            width: 100%; background: rgba(12, 5, 26, 0.8); border: 1px solid rgba(168, 85, 247, 0.4);
+            border-radius: 12px; padding: 0.75rem 1rem; color: #ffffff; font-size: 0.95rem; outline: none;
+        }
+        input:focus, textarea:focus { border-color: var(--gold); }
+
+        .dynamic-item-card {
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 1.2rem; margin-bottom: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Auth -->
+    <div id="loginScreen">
+        <div class="login-card">
+            <i class="fas fa-shield-alt" style="font-size: 3rem; color: #ffd700; margin-bottom: 1rem;"></i>
+            <h2 style="font-size: 1.4rem; font-weight: 800; color: #ffd700; margin-bottom: 1rem;">মাস্টার এডমিন প্যানেল</h2>
+            <input type="password" id="adminPinInput" placeholder="পাসওয়ার্ড দিন (ডিফল্ট: 123456)" style="text-align: center; margin-bottom: 1.2rem;">
+            <button onclick="checkAdminLogin()" class="btn btn-primary" style="width: 100%; justify-content: center;">লগইন করুন</button>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div style="padding: 0.8rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+            <h3 style="font-weight: 800; color: #ffd700;"><i class="fas fa-crown"></i> KHAN SAHEB</h3>
+            <span style="font-size: 0.75rem; color: #06b6d4;">Fast Real-Time Control</span>
+        </div>
+
+        <ul class="nav-links">
+            <li class="nav-item active" onclick="switchTab('headerTab', this)"><i class="fas fa-heading"></i> হেডার ও নোটিস বার</li>
+            <li class="nav-item" onclick="switchTab('buttonsTab', this)"><i class="fas fa-layer-group"></i> মেইন বাটনসমূহ</li>
+            <li class="nav-item" onclick="switchTab('modalTab', this)"><i class="fas fa-gift"></i> বোনাস মডাল সেটিংস</li>
+            <li class="nav-item" onclick="switchTab('galleryTab', this)"><i class="fas fa-images"></i> বিস্তারিত বক্স ও মেসেজ</li>
+            <li class="nav-item" onclick="switchTab('systemTab', this)"><i class="fas fa-database"></i> ব্যাকআপ ও সিকিউরিটি</li>
+        </ul>
+
+        <div style="margin-top: auto; padding-top: 1rem;">
+            <button onclick="location.reload()" class="btn btn-danger" style="width: 100%; justify-content: center;"><i class="fas fa-sign-out-alt"></i> লগআউট</button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-wrapper">
+        <div class="top-navbar">
+            <div>
+                <h2 style="font-weight: 800; color: #ffd700;">মাস্টার কন্ট্রোল প্যানেল</h2>
+                <p style="font-size: 0.82rem; color: #c4b5fd;">১ ক্লিকে পরিবর্তন লাইভ সাইটে চলে যাবে</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a href="index.html" target="_blank" class="btn btn-secondary"><i class="fas fa-external-link-alt"></i> মূল সাইট</a>
+                <button onclick="saveAllChanges()" class="btn btn-success"><i class="fas fa-save"></i> পরিবর্তন সেভ করুন</button>
+            </div>
+        </div>
+
+        <!-- TAB 1: Header -->
+        <div id="headerTab" class="tab-panel active">
+            <div class="section-card">
+                <div class="section-title"><i class="fas fa-heading"></i> হেডার ও নিচের মেসেজ বার কনফিগারেশন</div>
+                <div class="form-grid" style="margin-top: 1.2rem;">
+                    <div class="form-group"><label>VIP ব্যাজ টেক্সট</label><input type="text" id="cfgVipTag"></div>
+                    <div class="form-group"><label>প্রধান টাইটেল</label><input type="text" id="cfgSiteTitle"></div>
+                    <div class="form-group"><label>সাব-টাইটেল</label><input type="text" id="cfgSiteSubtitle"></div>
+                    <div class="form-group"><label>সার্ভার স্ট্যাটাস লেখা</label><input type="text" id="cfgLiveStatus"></div>
+                    <div class="form-group full-width"><label>নিচে স্ক্রোল হওয়া লাইভ মেসেজ বার (Ticker)</label><input type="text" id="cfgBottomTicker"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Buttons -->
+        <div id="buttonsTab" class="tab-panel">
+            <div class="section-card">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1.2rem;">
+                    <div class="section-title"><i class="fas fa-layer-group"></i> হোমপেজের বাটনসমূহ</div>
+                    <button onclick="addNewButton()" class="btn btn-primary"><i class="fas fa-plus"></i> নতুন বাটন</button>
+                </div>
+                <div id="buttonsContainer"></div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Modal -->
+        <div id="modalTab" class="tab-panel">
+            <div class="section-card">
+                <div class="section-title" style="margin-bottom: 1.2rem;"><i class="fas fa-gift"></i> বোনাস মডাল সেটিংস</div>
+                <div class="form-grid">
+                    <div class="form-group"><label>মডাল টাইটেল</label><input type="text" id="cfgModalTitle"></div>
+                    <div class="form-group"><label>ওয়েলকাম টেক্সট</label><input type="text" id="cfgModalWelcome"></div>
+                    <div class="form-group full-width"><label>সুবিধাসমূহ (প্রতি লাইনে ১টি)</label><textarea id="cfgModalFeatures" rows="5"></textarea></div>
+                    <div class="form-group full-width"><label>হাইলাইট নোটিস বক্স</label><textarea id="cfgModalHighlight" rows="3"></textarea></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: Gallery & Rules -->
+        <div id="galleryTab" class="tab-panel">
+            <div class="section-card">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1.2rem;">
+                    <div class="section-title"><i class="fas fa-images"></i> বিস্তারিত বক্স এবং কপি মেসেজ</div>
+                    <button onclick="addNewGalleryBox()" class="btn btn-primary"><i class="fas fa-plus"></i> নতুন বক্স</button>
+                </div>
+                <div id="galleryBoxesContainer"></div>
+            </div>
+        </div>
+
+        <!-- TAB 5: System -->
+        <div id="systemTab" class="tab-panel">
+            <div class="section-card">
+                <div class="section-title" style="margin-bottom: 1.2rem;"><i class="fas fa-key"></i> সিকিউরিটি ও পাসওয়ার্ড</div>
+                <div class="form-group" style="max-width: 300px;"><label>নতুন এডমিন পাসওয়ার্ড</label><input type="text" id="cfgNewAdminPin"></div>
+            </div>
+            <div class="section-card">
+                <div class="section-title" style="margin-bottom: 1.2rem;"><i class="fas fa-database"></i> ব্যাকআপ ডাটা</div>
+                <button onclick="exportDataJSON()" class="btn btn-secondary"><i class="fas fa-download"></i> ব্যাকআপ ডাউনলোড</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'KHAN_PORTAL_CONFIG_2026';
+        const syncChannel = new BroadcastChannel('khan_portal_sync');
+        let appData = {};
+
+        function loadAppData() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) { try { appData = JSON.parse(raw); } catch(e){} }
+            if (!appData.branding) {
+                appData = {
+                    adminPin: "123456",
+                    branding: { vipTag: "Official Verified Portal", siteTitle: "🕶️ 𝗞𝗵𝗮𝗻 𝗦𝗮𝗛𝗲b", siteSubtitle: "আন্ড্রয়েড সার্ভার অনলাইন - ২০২৬ ✨", liveStatus: "সার্ভারের লাইভ সংযোগ সক্রিয়", bottomTicker: "✨ স্বাগতম! অফিশিয়াল বোনাস এবং ট্রেইনিং পেতে নিচের বাটনগুলো ব্যবহার করুন।" },
+                    buttons: [
+                        { type: "link", title: "HGNICE রেজিস্ট্রেশন", subtitle: "সেরা অফার ও নিশ্চিত প্রফিট পান", url: "http://hgnice.top/#/register?invitationCode=861771747247", icon: "https://cdn.phototourl.com/free/2026-08-06-c92b425c-e7d6-4019-8b6a-7bd28ad52a39.jpg", isPrimary: true },
+                        { type: "modal", title: "আমাদের সাথে কাজ করলে কি কি সুবিধা পাবেন।", subtitle: "বিস্তারিত জানতে এখানে ক্লিক করুন", icon: "https://cdn.phototourl.com/free/2026-08-06-876324c8-242d-4aec-b499-8c5565bc57c1.png", isPrimary: false }
+                    ],
+                    modal: { title: "HGNICE বেসিক বোনাস", welcomeText: "HGNICE WIN - প্রতিদিন টার্গেট বোনাস :", features: ["মাসিক সেলারি বোনাস", "টিম কমিশন বোনাস"], highlightBox: "প্রশিক্ষণ গ্রুপে জয়েন করতে মেসেজ দিন।" },
+                    gallery: [
+                        { imgUrl: "https://ik.imagekit.io/wdc9od81f/IMG_20260806_193436_785.jpg", bonusText: `SIR GIVE ME MY MEMBER FIRST DEPOSIT BONUS\n\n"1747247" INVITE "Uid" 1ST RC.500` }
+                    ],
+                    counter: { baseCount: 1482, minCount: 1400 },
+                    footerText: "© HGNICE EDITION 2026 - KHAN SAHEB"
+                };
+            }
+        }
+
+        function checkAdminLogin() {
+            loadAppData();
+            if (document.getElementById('adminPinInput').value === (appData.adminPin || "123456")) {
+                document.getElementById('loginScreen').style.display = 'none';
+                populateForms();
+            } else { alert("ভুল পাসওয়ার্ড!"); }
+        }
+
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.tab-panel').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            el.classList.add('active');
+        }
+
+        function populateForms() {
+            document.getElementById('cfgVipTag').value = appData.branding.vipTag;
+            document.getElementById('cfgSiteTitle').value = appData.branding.siteTitle;
+            document.getElementById('cfgSiteSubtitle').value = appData.branding.siteSubtitle;
+            document.getElementById('cfgLiveStatus').value = appData.branding.liveStatus;
+            document.getElementById('cfgBottomTicker').value = appData.branding.bottomTicker || '';
+
+            document.getElementById('cfgModalTitle').value = appData.modal.title;
+            document.getElementById('cfgModalWelcome').value = appData.modal.welcomeText;
+            document.getElementById('cfgModalFeatures').value = appData.modal.features.join('\n');
+            document.getElementById('cfgModalHighlight').value = appData.modal.highlightBox;
+
+            document.getElementById('cfgNewAdminPin').value = appData.adminPin;
+
+            renderButtons();
+            renderGallery();
+        }
+
+        function renderButtons() {
+            const c = document.getElementById('buttonsContainer');
+            c.innerHTML = '';
+            appData.buttons.forEach((b, i) => {
+                c.innerHTML += `
+                    <div class="dynamic-item-card">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                            <strong>বাটন #${i+1}</strong>
+                            <button onclick="appData.buttons.splice(${i},1); renderButtons();" class="btn btn-danger" style="padding:2px 8px; font-size:0.75rem;">ডিলিট</button>
+                        </div>
+                        <div class="form-grid">
+                            <div><label>টাইটেল</label><input type="text" value="${b.title}" oninput="appData.buttons[${i}].title=this.value"></div>
+                            <div><label>সাব-টাইটেল</label><input type="text" value="${b.subtitle}" oninput="appData.buttons[${i}].subtitle=this.value"></div>
+                            <div>
+                                <label>টাইপ</label>
+                                <select onchange="appData.buttons[${i}].type=this.value">
+                                    <option value="link" ${b.type==='link'?'selected':''}>লিংক</option>
+                                    <option value="modal" ${b.type==='modal'?'selected':''}>মডাল উইন্ডো</option>
+                                </select>
+                            </div>
+                            <div><label>লিংক URL</label><input type="text" value="${b.url||''}" oninput="appData.buttons[${i}].url=this.value"></div>
+                            <div class="full-width"><label>আইকন URL</label><input type="text" value="${b.icon}" oninput="appData.buttons[${i}].icon=this.value"></div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function addNewButton() {
+            appData.buttons.push({ type: "link", title: "নতুন বাটন", subtitle: "ক্লিক করুন", url: "https://t.me/", icon: "https://cdn.phototourl.com/free/2026-08-06-fd8ac975-8726-444e-a5f9-e84a426d9670.png", isPrimary: false });
+            renderButtons();
+        }
+
+        function renderGallery() {
+            const c = document.getElementById('galleryBoxesContainer');
+            c.innerHTML = '';
+            appData.gallery.forEach((g, i) => {
+                c.innerHTML += `
+                    <div class="dynamic-item-card">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                            <strong>বক্স #${i+1}</strong>
+                            <button onclick="appData.gallery.splice(${i},1); renderGallery();" class="btn btn-danger" style="padding:2px 8px; font-size:0.75rem;">ডিলিট</button>
+                        </div>
+                        <div class="form-grid">
+                            <div class="full-width"><label>ইমেজ ডিরেক্ট URL</label><input type="text" value="${g.imgUrl}" oninput="appData.gallery[${i}].imgUrl=this.value"></div>
+                            <div class="full-width"><label>কপি মেসেজ টেক্সট</label><textarea rows="3" oninput="appData.gallery[${i}].bonusText=this.value">${g.bonusText}</textarea></div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function addNewGalleryBox() {
+            appData.gallery.push({ imgUrl: "https://ik.imagekit.io/wdc9od81f/IMG_20260806_193436_785.jpg", bonusText: `SIR GIVE ME BONUS\nUID: 1747247` });
+            renderGallery();
+        }
+
+        function saveAllChanges() {
+            appData.branding.vipTag = document.getElementById('cfgVipTag').value;
+            appData.branding.siteTitle = document.getElementById('cfgSiteTitle').value;
+            appData.branding.siteSubtitle = document.getElementById('cfgSiteSubtitle').value;
+            appData.branding.liveStatus = document.getElementById('cfgLiveStatus').value;
+            appData.branding.bottomTicker = document.getElementById('cfgBottomTicker').value;
+
+            appData.modal.title = document.getElementById('cfgModalTitle').value;
+            appData.modal.welcomeText = document.getElementById('cfgModalWelcome').value;
+            appData.modal.features = document.getElementById('cfgModalFeatures').value.split('\n').filter(l => l.trim()!=='');
+            appData.modal.highlightBox = document.getElementById('cfgModalHighlight').value;
+
+            const pin = document.getElementById('cfgNewAdminPin').value.trim();
+            if (pin) appData.adminPin = pin;
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            syncChannel.postMessage('sync'); // Instant Broadcast
+            alert("✅ সফলভাবে সেভ হয়েছে এবং সাথে সাথে লাইভ সাইটে আপডেট হয়ে গেছে!");
+        }
+
+        function exportDataJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
+            const dl = document.createElement('a'); dl.setAttribute("href", dataStr); dl.setAttribute("download", "KHAN_BACKUP.json");
+            document.body.appendChild(dl); dl.click(); dl.remove();
+        }
+    </script>
+</body>
+</html>
